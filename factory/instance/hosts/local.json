@@ -1,0 +1,12 @@
+{
+  "name": "local",
+  "runtime": "local",
+  "paths": {
+    "bundle": "/Users/jmaury/enclave-factory/bundle",
+    "checkout": "/Users/jmaury/enclave-factory/repo",
+    "worktreeRoot": "/Users/jmaury/enclave-factory/worktrees",
+    "stateDir": "/Users/jmaury/enclave-factory/state",
+    "python": "python3"
+  },
+  "env": ["KIRO_API_KEY", "GH_TOKEN", "HOME", "PATH", "CARGO_HOME", "RUSTUP_HOME"]
+}
