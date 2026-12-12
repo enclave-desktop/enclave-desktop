@@ -46,15 +46,15 @@ Out of scope, per the item: CI changes and the installer. Both stay untouched.
    - Acceptance: `cargo fmt --all -- --check` exits 0.
    - Acceptance: `cargo clippy --all-targets -- -D warnings` exits 0.
    - Acceptance: `cargo test` exits 0.
-5. **Dependency sourcing.** The GPUI dependency comes from crates.io, pinned, with the lockfile
-   committed.
+5. **Dependency sourcing.** The GPUI dependency comes from crates.io as the `gpui-kit` crate,
+   pinned, with the lockfile committed.
    - Acceptance: `crates` resolved by `Cargo.lock` are all reachable from crates.io; the app crate's
      manifest declares no git or path dependency on a GPUI checkout.
    - Acceptance: `Cargo.lock` is committed at the workspace root.
    - Acceptance: no compiled or vendored binary is committed to the repository.
 6. **License compatibility.** The added dependency's license is compatible with the repository's
    Apache-2.0 license (`LICENSE:1-4`).
-   - Acceptance: `cargo info gpui` reports license Apache-2.0, and the crate's license field is
+   - Acceptance: `cargo info gpui-kit` reports license Apache-2.0, and the crate's license field is
      recorded in the design.
 
 ## What must stay unchanged
