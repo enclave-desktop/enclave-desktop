@@ -41,17 +41,21 @@ New files only; nothing existing is modified except `Cargo.lock` being created.
   `gpui_kit::application()` constructs the application, `.with_assets(gpui_kit::assets::Assets)`
   installs the bundled assets, `.run(|cx| { gpui_kit::init(cx); ... })` initializes the enabled
   layers and enters the platform run loop, and
-  `gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| Root))` opens the
+  `gpui_kit::open_window(window_options, cx, |_, cx| cx.new(|_| Root))` opens the
   window, returning a result the code handles with `.expect("failed to open window")` exactly as
-  the crate's own example does. The window is opened with `WindowOptions::default()` overridden by
-  `titlebar: Some(TitlebarOptions { title: Some(crate::title::APP_TITLE.into()), ..Default::default() })`;
+  the crate's own example does. The `window_options` value is built as one construction:
+  `WindowOptions { titlebar: Some(TitlebarOptions { title: Some(crate::title::APP_TITLE.into()), ..TitlebarOptions::default() }), ..WindowOptions::default() }`;
+  there is no separate `WindowOptions::default()` call, because a fully defaulted
+  `WindowOptions` carries no titlebar title and would open an untitled window.
   `gpui_kit::*` re-exports `WindowOptions` and `TitlebarOptions`, both plain structs with public
   fields and default constructors, and the crate documents `TitlebarOptions` as "The options that
   can be configured for a window's titlebar" with `title` as the initial window title
   (https://docs.rs/gpui-kit/0.13.0/gpui_kit/). The root view is a unit struct implementing
   GPUI's `Render` trait returning an empty `div()`; no actions are registered and no component is
-  rendered. `main` calls the full chain above, whose platform run loop blocks until quit, so the
-  process stays alive while the window is open and exits when it closes.
+  rendered. `main` calls the full chain above, whose platform run loop blocks until the
+  application quits. This change registers no window-close handling and quits nowhere; the spec
+  asserts no process-lifetime behavior for after the window closes (requirement 2 boundary), only
+  that the window opens.
 - `crates/app/src/title.rs` also carries `#[cfg(test)] mod tests` with one test asserting
   `APP_TITLE == "Enclave Desktop"` and that `APP_TITLE` is non-empty, exercising the workspace's
   test harness end to end (requirement 3).
@@ -69,7 +73,9 @@ with `-D warnings`, so any skeleton lint failure is a build failure, not a warni
 ## Testing strategy
 
 - Unit: the `title.rs` test runs under `cargo test` in the workspace and fails if the shared title
-  definition changes (requirement 3).
+  definition stops being the exact non-empty string "Enclave Desktop". It observes only that
+  definition, not the window setup consuming it; window-title verification is the manual-QA
+  acceptance of requirement 2 (requirement 3).
 - Gate: `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings` and
   `cargo test` must pass in the implementation PR's worktree; the instance rules make this change
   the first one bound by that gate.
@@ -90,13 +96,19 @@ with `-D warnings`, so any skeleton lint failure is a build failure, not a warni
   (requirement 6). Repository: https://github.com/longbridge/gpui-kit.
 - Pinning `=0.13.0` plus a committed `Cargo.lock` fixes the full transitive resolution. The
   transitive set is unknown until the first lock resolution runs; the implementation records the
-  resolved crate count in its PR body. The tree is larger than listing `gpui` alone: gpui-kit's
+  resolved dependency set — every locked crate's name and exact version — in its PR body, together
+  with each locked crate's license and the outcome of an advisory scan of the locked set
+  (`cargo audit` or a named equivalent), stating when the tool is unavailable (requirements 5 and
+  6). A crate count alone does not satisfy this: triage routed the dependency-sourcing section to
+  security review, so the resolved names, versions and licenses must be visible to that reviewer.
+  The tree is larger than listing `gpui` alone: gpui-kit's
   default features pull the gpui-pre family (`gpui`, `gpui_platform`, `gpui_web`), `gpui-base`,
   `gpui-component` and `gpui-kit-assets`, plus `x11` and `web-threads`
   (`cargo info gpui-kit`). Feature trimming (`default-features = false`) was considered and
   rejected for this first change: the crate's documented startup path (`application()`,
   `with_assets`, `init`) is what the default features exercise, and trimming them risks a window
-  that fails to open on macOS; trimming is a follow-up once the skeleton builds.
+  that fails to open on macOS. Trimming is recorded as an explicit follow-up change (open
+  question 4), not part of this one.
 - No binary artifact is fetched, vendored or committed; only crate sources resolved through the
   lockfile. The installer's binary bundling is out of scope and routed to the spec route when it
   first lands, per the instance rules.
@@ -114,3 +126,8 @@ with `-D warnings`, so any skeleton lint failure is a build failure, not a warni
    because the project goal already names at least one more deliverable (the installer).
 3. Whether the later installer crate should live in this same workspace or a separate one; not
    decided here, out of scope for this change.
+4. Feature trimming of the `gpui-kit` default features (`default-features = false` plus only the
+   macOS-relevant features) to drop `gpui_web`, `web-threads` and `x11` from the locked tree.
+   Deferred out of this change because the documented startup path exercises the default
+   features; it needs its own change with the skeleton building, so the follow-up lives here and
+   in the item record rather than only in prose. A later run should route it as a new item.

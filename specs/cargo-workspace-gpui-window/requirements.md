@@ -32,16 +32,19 @@ Out of scope, per the item: CI changes and the installer. Both stay untouched.
    "Enclave Desktop".
    - Acceptance: `cargo run` from the workspace root starts the app and presents one window whose
      title bar reads "Enclave Desktop".
-   - Acceptance: the app does not open a second window and exits when that window is closed.
+   - Acceptance: the app does not open a second window.
    - Boundary: run outside a window server session (headless CI), `cargo run` is not asserted; the
      window criterion is manual QA on macOS, per the item's done-when.
+   - Boundary: process lifetime after that window is closed is out of scope. The item's done-when
+     requires only that `cargo run` opens the window; no acceptance asserts that the app exits on
+     window close.
 3. **Unit test.** The workspace contains at least one unit test that executes under `cargo test`
    and asserts observable behavior of the skeleton.
    - Acceptance: `cargo test` runs at least one test in the application crate and reports 0
      failures.
-   - Acceptance: the test fails if the window title the binary uses stops being
-     "Enclave Desktop" (the title string is produced by one shared definition consumed by both the
-     window setup and the test).
+   - Acceptance: the test fails if the shared title definition stops being the exact non-empty
+     string "Enclave Desktop". Whether the window setup still consumes that definition is not
+     observable from the unit test; it is covered by the manual-QA acceptance of requirement 2.
 4. **Gate.** The instance PR gate passes in the crate's worktree.
    - Acceptance: `cargo fmt --all -- --check` exits 0.
    - Acceptance: `cargo clippy --all-targets -- -D warnings` exits 0.
@@ -51,11 +54,18 @@ Out of scope, per the item: CI changes and the installer. Both stay untouched.
    - Acceptance: `crates` resolved by `Cargo.lock` are all reachable from crates.io; the app crate's
      manifest declares no git or path dependency on a GPUI checkout.
    - Acceptance: `Cargo.lock` is committed at the workspace root.
+   - Acceptance: the implementation PR records the resolved dependency set — every crate name and
+     exact version locked by `Cargo.lock` — in its PR body, together with the outcome of an
+     advisory scan of that locked set (`cargo audit` or a named equivalent), stating explicitly
+     when the tool was unavailable.
    - Acceptance: no compiled or vendored binary is committed to the repository.
 6. **License compatibility.** The added dependency's license is compatible with the repository's
    Apache-2.0 license (`LICENSE:1-4`).
    - Acceptance: `cargo info gpui-kit` reports license Apache-2.0, and the crate's license field is
      recorded in the design.
+   - Acceptance: once `Cargo.lock` resolves, the implementation PR records each locked crate's
+     license alongside the resolved dependency set (requirement 5) and flags any license that is
+     not permissive for redistribution under the repository's Apache-2.0 before the PR is merged.
 
 ## What must stay unchanged
 
