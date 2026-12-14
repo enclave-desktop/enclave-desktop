@@ -1,0 +1,8 @@
+[package]
+name = "enclave-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gpui-kit = "=0.13.0"
