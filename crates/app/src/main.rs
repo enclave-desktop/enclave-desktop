@@ -1,7 +1,7 @@
 mod title;
 
 use gpui_kit::{
-    div, AppContext, Context, IntoElement, Render, TaskExt, TitlebarOptions, Window, WindowOptions,
+    div, AppContext, Context, IntoElement, Render, TitlebarOptions, Window, WindowOptions,
 };
 
 struct Root;
@@ -25,7 +25,13 @@ fn main() {
         .with_assets(gpui_kit::assets::Assets)
         .run(|cx| {
             gpui_kit::init(cx);
-            gpui_kit::open_window(window_options, cx, |_, cx| cx.new(|_| Root))
-                .detach_and_log_err(cx);
+            let opened = gpui_kit::open_window(window_options, cx, |_, cx| cx.new(|_| Root));
+            cx.spawn(async move |cx| {
+                if let Err(error) = opened.await {
+                    eprintln!("failed to open window: {error}");
+                    cx.update(|cx| cx.quit());
+                }
+            })
+            .detach();
         });
 }
