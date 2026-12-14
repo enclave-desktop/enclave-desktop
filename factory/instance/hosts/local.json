@@ -8,5 +8,16 @@
     "stateDir": "/Users/jmaury/enclave-factory/state",
     "python": "python3"
   },
-  "env": ["KIRO_API_KEY", "GH_TOKEN", "HOME", "PATH", "CARGO_HOME", "RUSTUP_HOME"]
+  "env": [
+    "KIRO_API_KEY",
+    "GH_TOKEN",
+    "HOME",
+    "PATH",
+    "GIT_CONFIG_GLOBAL",
+    "GIT_CONFIG_NOSYSTEM",
+    "GH_CONFIG_DIR",
+    "KIRO_HOME",
+    "CARGO_HOME",
+    "RUSTUP_HOME"
+  ]
 }
