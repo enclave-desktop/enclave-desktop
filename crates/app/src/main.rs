@@ -1,3 +1,4 @@
+mod lifecycle;
 mod title;
 
 use gpui_kit::{
@@ -25,6 +26,14 @@ fn main() {
         .with_assets(gpui_kit::assets::Assets)
         .run(|cx| {
             gpui_kit::init(cx);
+            // GPUI keeps running after the last window closes (macOS
+            // convention); this app quits instead.
+            cx.on_window_closed(|cx, _| {
+                if lifecycle::should_quit_after_close(cx.windows().len()) {
+                    cx.quit();
+                }
+            })
+            .detach();
             let opened = gpui_kit::open_window(window_options, cx, |_, cx| cx.new(|_| Root));
             cx.spawn(async move |cx| {
                 if let Err(error) = opened.await {
