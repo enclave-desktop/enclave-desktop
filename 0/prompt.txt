@@ -1,0 +1,5 @@
+the process does not exit when the close window button is clicked. Propose a plan
+
+---
+
+ok but leave cmd-q for follow up pr

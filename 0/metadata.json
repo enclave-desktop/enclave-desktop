@@ -1,0 +1,48 @@
+{
+  "cli_version": "0.14.1",
+  "checkpoint_id": "01MA568ZD5ZKCJKVTB19B7KBCB",
+  "session_id": "4ecfdccb-4573-4d0d-9c66-a1e0a233836a",
+  "strategy": "manual-commit",
+  "created_at": "2026-12-18T18:22:53.843369Z",
+  "branch": "fix/quit-on-window-close",
+  "checkpoints_count": 1,
+  "files_touched": [
+    "crates/app/src/lifecycle.rs",
+    "crates/app/src/main.rs"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-5-5",
+  "turn_id": "e10e2f819f28",
+  "compact_transcript_start": 0,
+  "token_usage": {
+    "input_tokens": 24,
+    "cache_creation_tokens": 48947,
+    "cache_read_tokens": 486749,
+    "output_tokens": 4540,
+    "api_call_count": 12
+  },
+  "session_token_usage": {
+    "input_tokens": 24,
+    "cache_creation_tokens": 48947,
+    "cache_read_tokens": 486749,
+    "output_tokens": 4540,
+    "api_call_count": 12
+  },
+  "redaction": {
+    "replacements": 0,
+    "layers": {
+      "betterleaks": 0,
+      "connection_string": 0,
+      "credential_key": 0,
+      "credential_value": 0,
+      "credentialed_uri": 0,
+      "entropy": 0,
+      "key_context": 0,
+      "provider_token": 0,
+      "shell_stdin": 0
+    }
+  },
+  "session_metrics": {
+    "turn_count": 1
+  }
+}
