@@ -1,0 +1,6 @@
+- The PR gate is `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test`, all passing in the PR's worktree. Until the repo has a Cargo workspace, the first change that adds one must make all three pass.
+- Stay on Rust and GPUI for the application. A change of UI framework, language or packaging approach goes to the spec route.
+- The installer may bundle Eclipse Enclave binaries: never commit those binaries to the repo. Fetch them at build or packaging time from a pinned version with a checked checksum, and route the first change that does this to the spec route.
+- Never edit files under `factory/`: that is the factory's own instance, changed only by a person.
+- Never edit `.github/workflows/` unless the item asks for a CI change.
+- gh reads `GH_TOKEN` from the environment and git uses gh as its credential helper; never set either.

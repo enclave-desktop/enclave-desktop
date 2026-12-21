@@ -1,0 +1,49 @@
+{
+  "_README": "Kiro Factory instance for enclave-desktop. Rendered with the Kiro Factory Manual (runtime/render/render.py --instance factory/instance --host <profile>). Holds no secrets: the render copies this directory into the bundle.",
+  "_schema": 3,
+  "instance": {
+    "name": "enclave-desktop",
+    "title": "Enclave Desktop Factory",
+    "timezone": "Europe/Paris"
+  },
+  "goal": "Build a desktop application, in Rust with GPUI, for managing Eclipse Enclave sandboxes. Start from scratch and add features incrementally: each change small, tested and usable on its own. Ship it with an installer that can bundle the Eclipse Enclave binaries.",
+  "repo": {
+    "slug": "enclave-desktop/enclave-desktop",
+    "defaultBranch": "main"
+  },
+  "integrations": {
+    "board": {
+      "use": "github",
+      "boardId": "enclave-desktop/enclave-desktop",
+      "scopeLabel": "factory",
+      "botLogins": ["enclave-desktop-bot"],
+      "teamLogins": ["jeffmaury"]
+    },
+    "codehost": {
+      "use": "github",
+      "botLogins": ["enclave-desktop-bot"],
+      "teamLogins": ["jeffmaury"]
+    },
+    "publishing": {
+      "use": "disk",
+      "dir": "/Users/jmaury/enclave-factory/pages"
+    },
+    "notifications": {
+      "feed": {"use": "none"},
+      "operator": {"use": "none"}
+    },
+    "harness": {
+      "use": "kiro-cli",
+      "agent": "enclave-desktop-factory"
+    }
+  },
+  "workers": {
+    "design": {
+      "verification": [{"script": "ci_green.py", "enabled": false}]
+    },
+    "implement": {
+      "timeoutSecs": 3600,
+      "verification": [{"script": "ci_green.py", "enabled": false}, {"script": "scripts/run_tests.sh"}]
+    }
+  }
+}
